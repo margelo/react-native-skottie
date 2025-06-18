@@ -181,6 +181,6 @@ if (isNewArchitectureEnabled()) {
 if (isNewArchitectureEnabled()) {
   // TODO: AND reanimated is used:
   tasks.named('generateCodegenSchemaFromJavaScript') {
-  dependsOn ':react-native-reanimated:prepareHeadersForPrefab'
+  dependsOn ':react-native-reanimated:prepareReanimatedHeadersForPrefabs'
   }
 }
