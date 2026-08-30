@@ -4,8 +4,12 @@ package = JSON.parse(File.read(File.join(__dir__, "package.json")))
 
 # Important: we test if we can find the rnskia module in the node_modules folder.
 # (When installing modules with yarn it might create a node_modules/.bin folder, but thats not the real place where all node modules are stored)
-nodeModules = Dir.exist?(File.join(__dir__, "node_modules", "@shopify", "react-native-skia")) ? File.join(__dir__, "node_modules") : File.join(__dir__, "..")
-skiaPath = File.join(nodeModules, "@shopify", "react-native-skia")
+# Keep this relative so the serialized podspec and its checksum don't depend on the checkout location.
+skiaRelativePath = if Dir.exist?(File.join(__dir__, "node_modules", "@shopify", "react-native-skia"))
+  File.join("node_modules", "@shopify", "react-native-skia")
+else
+  File.join("..", "@shopify", "react-native-skia")
+end
 
 folly_compiler_flags = '-DFOLLY_NO_CONFIG -DFOLLY_MOBILE=1 -DFOLLY_USE_LIBCPP=1 -Wno-comma -Wno-shorten-64-to-32'
 
@@ -23,7 +27,7 @@ Pod::Spec.new do |s|
   s.pod_target_xcconfig = {
     "GCC_PREPROCESSOR_DEFINITIONS" => "$(inherited) SK_METAL=1 SK_GANESH=1", # TODO: do i need this?
     "CLANG_CXX_LANGUAGE_STANDARD" => "c++17",
-    "HEADER_SEARCH_PATHS" => "\"$(PODS_TARGET_SRCROOT)/cpp/\"/** \"#{skiaPath}/cpp/**\" "
+    "HEADER_SEARCH_PATHS" => "\"$(PODS_TARGET_SRCROOT)/cpp/\"/** \"$(PODS_TARGET_SRCROOT)/#{skiaRelativePath}/cpp/**\" "
   }
 
   # Unfortunately vendored_frameworks doesn't support relative parent paths, or absolute paths.
@@ -32,8 +36,8 @@ Pod::Spec.new do |s|
     mkdir -p libs/
     rm -rf libs/ios
     mkdir -p libs/ios
-    cp -r "#{skiaPath}/libs/ios/libsksg.xcframework" libs/ios/
-    cp -r "#{skiaPath}/libs/ios/libskottie.xcframework" libs/ios/
+    cp -r "#{skiaRelativePath}/libs/ios/libsksg.xcframework" libs/ios/
+    cp -r "#{skiaRelativePath}/libs/ios/libskottie.xcframework" libs/ios/
   CMD
 
   s.ios.vendored_frameworks = [
